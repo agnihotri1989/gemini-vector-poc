@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reference: Embedding Glossary</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">Reference &bull; Cheat Sheet</p>
+      <h1>Embedding Glossary</h1>
+      <p class="subtitle"><code>embedder.py</code> ke key terms ek nazar mein.</p>
+    </header>
+
+    <section>
+      <h2><code>Vector Embedding</code></h2>
+      <p>Kisi text (word ya sentence) ko decimal numbers ki list (<code>list[float]</code>) mein badalna, taaki AI uska meaning compare kar sake.</p>
+
+      <h2><code>EMBEDDING_DIM</code> (Dimension)</h2>
+      <p>Uss numbers ki list ki lambai — yani ek text ke badle kitne numbers milenge.</p>
+
+      <h2><code>768</code> vs <code>3072</code></h2>
+      <p><code>gemini-embedding-001</code> default <strong>3072</strong> numbers deta hai. <code>768</code> use karne se storage <strong>4x kam</strong> lagti hai (<code>3072 / 768 = 4</code>).</p>
+
+      <h2><code>Matryoshka (MRL)</code></h2>
+      <p>Aisi training technique jisme sabse important jaankari shuru ke numbers mein hoti hai, isliye list ko chhota kaatne par bhi meaning kaafi had tak bacha rehta hai.</p>
+
+      <h2><code>output_dimensionality</code></h2>
+      <p>Gemini API config ka parameter jisse hum <code>EMBEDDING_DIM</code> (768) pass karke bolte hain ki kitne numbers return karne hain.</p>
+
+      <h2><code>Cosine Similarity</code></h2>
+      <p>Do vectors ke beech ka similarity score (<code>-1</code> se <code>1</code>). <code>1</code> matlab bilkul same meaning, <code>0</code> matlab koi link nahi.</p>
+
+      <h2><code>Pre-Filtering</code></h2>
+      <p>Vector search chalane se pehle metadata tags (<code>department</code>, <code>year</code>, <code>access_level</code>) ke basis par allowed documents ko chhaant lena.</p>
+
+      <h2><code>top_k</code></h2>
+      <p>Search mein sabse high score wale kitne results return karne hain (e.g., <code>top_k = 2</code>).</p>
+    </section>
+
+    <footer>
+      <p>
+        <a href="../lessons/0001-embedding-dim-768.html">&larr; Lesson 0001</a>
+        &nbsp;|&nbsp;
+        <a href="../lessons/0002-vector-index.html">Lesson 0002 &rarr;</a>
+      </p>
+    </footer>
+  </main>
+</body>
+</html>

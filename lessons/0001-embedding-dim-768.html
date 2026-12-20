@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lesson 01: EMBEDDING_DIM = 768 kya hai?</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">Lesson 0001 &bull; gemini-vector-poc</p>
+      <h1><code>EMBEDDING_DIM = 768</code> ka kya matlab hai?</h1>
+      <p class="subtitle">Text ko numbers mein badalte waqt list kitni lambi hogi — aasaan bhasha mein.</p>
+    </header>
+
+    <section>
+      <h2>1. Pehle ek chhota sa idea: Vector Embedding</h2>
+      <p>
+        Computer shabdon (words) ka matlab seedha nahi samajhta, lekin wo <strong>numbers</strong> bahut acche se samajhta hai.
+        Isliye jab hum AI ko koi text dete hain — jaise <em>"Mujhe chai pasand hai"</em> — to Gemini uss text ko
+        <strong>decimal numbers ki ek list</strong> (Python mein <code>list[float]</code>) mein badal deta hai.
+      </p>
+      <pre><code>"Mujhe chai pasand hai"  --&gt;  [0.012, -0.045, 0.891, ... ]</code></pre>
+      <p>
+        Iss numbers ki list ko hi <strong>vector embedding</strong> kehte hain. Agar do sentences ka meaning milta-julta hai,
+        to unke numbers ki lists bhi kaafi milti-julti hongi.
+      </p>
+    </section>
+
+    <section>
+      <h2>2. Ab samjho: <code>EMBEDDING_DIM</code> kya hai?</h2>
+      <p>
+        <strong>DIM</strong> ka matlab hai <strong>Dimension</strong> — yani seedhe shabdon mein:
+        <em>uss numbers ki list mein total kitne numbers honge?</em>
+      </p>
+      <div class="callout">
+        <strong>Simple analogy:</strong> Maano aap kisi ghar ko describe kar rahe ho.
+        <ul>
+          <li>Sirf <strong>3 numbers</strong> (dimensions): size, rooms, floor.</li>
+          <li><strong>768 numbers</strong> (dimensions): size, rooms, location, sunlight, paint, neighborhood… aur 762 aur chhoti-badi details!</li>
+        </ul>
+        Jitne zyada numbers (dimensions), utna gehra description — lekin utni hi zyada memory (storage) lagegi.
+      </div>
+    </section>
+
+    <section>
+      <h2>3. <code>768</code> hi kyun? <code>3072</code> kyun nahi?</h2>
+      <p>
+        Aapke <code>embedder.py</code> mein model <code>gemini-embedding-001</code> use ho raha hai.
+        Yeh model normally ek text ke liye <strong>3072 numbers</strong> deta hai.
+        Lekin code mein humne bola hai:
+      </p>
+      <pre><code>EMBEDDING_DIM = 768
+
+config=types.EmbedContentConfig(
+    task_type=task_type,
+    output_dimensionality=EMBEDDING_DIM,
+)</code></pre>
+      <p>
+        Iska matlab hai: <em>"Gemini bhai, 3072 numbers mat bhejo — sirf pehle 768 numbers bhejo."</em>
+      </p>
+      <div class="visual-bar">
+        <div class="bar-row">
+          <div class="bar-label">
+            <span>Default (<strong>3072</strong> numbers)</span>
+            <span>4x storage</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill-full"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">
+            <span><code>EMBEDDING_DIM = 768</code> (<strong>768</strong> numbers)</span>
+            <span><strong>1x storage (4x bachat!)</strong></span>
+          </div>
+          <div class="bar-track"><div class="bar-fill-768"></div></div>
+        </div>
+      </div>
+      <p>
+        <strong>Matryoshka (MRL) jaadu:</strong> Jaise Russian nesting doll hoti hai, waise hi Gemini ke embeddings aise train hote hain
+        ki <strong>sabse zaroori jaankari shuru ke numbers mein hoti hai</strong>.
+        Isliye 3072 se ghatakar 768 karne par meaning almost intact rehta hai, par storage aur search speed
+        <strong>4 guna better (3072 &divide; 768 = 4)</strong> ho jaati hai.
+      </p>
+    </section>
+
+    <section class="quiz">
+      <h3>Quick Check (Khud test karo)</h3>
+      <p>Agar aap <code>EMBEDDING_DIM = 768</code> ko badal kar <code>1536</code> kar do, to kya hoga?</p>
+      <div class="quiz-options">
+        <button onclick="checkQuiz(this, false)">Text ab English ke bajaye Hindi mein translate ho jayega.</button>
+        <button onclick="checkQuiz(this, true)">Har vector list mein ab dugne numbers save ho jayenge.</button>
+        <button onclick="checkQuiz(this, false)">Python script ko chalane ke liye internet nahi chahiye hoga.</button>
+      </div>
+      <div id="quiz-feedback" class="quiz-feedback"></div>
+    </section>
+
+    <footer>
+      <p>
+        <strong>Reference:</strong> <a href="../reference/embedding-glossary.html">Embedding Glossary (Quick Cheat Sheet)</a>
+      </p>
+      <p>
+        Koi bhi line ya word samajh na aaye to seedha chat mein followup sawaal pooch lo — main aapka teacher hoon!
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    function checkQuiz(btn, isCorrect) {
+      const fb = document.getElementById("quiz-feedback");
+      if (isCorrect) {
+        fb.className = "quiz-feedback ok";
+        fb.textContent = "Bilkul sahi! 1536 = 768 x 2, to har text ke liye ab 768 ke bajaye 1536 decimal numbers (dugna size) store honge.";
+      } else {
+        fb.className = "quiz-feedback bad";
+        fb.textContent = "Not quite — EMBEDDING_DIM sirf yeh decide karta hai ki output vector list mein kitne numbers honge.";
+      }
+    }
+  </script>
+</body>
+</html>

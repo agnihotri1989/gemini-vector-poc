@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lesson 02: vector_index.py kya karta hai?</title>
+  <link rel="stylesheet" href="../assets/style.css" />
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">Lesson 0002 &bull; gemini-vector-poc</p>
+      <h1><code>vector_index.py</code>: Smart Search Engine Kaise Kaam Karta Hai?</h1>
+      <p class="subtitle">Documents ko store karna, tags se filter karna, aur sabse milta-julta jawab dhoondhna.</p>
+    </header>
+
+    <section>
+      <h2>1. Is file ka purpose ek line mein</h2>
+      <p>
+        Lesson 0001 mein humne dekha ki <a href="./0001-embedding-dim-768.html"><code>embedder.py</code></a> text ko
+        768 numbers ki list (vector) mein badalta hai.
+      </p>
+      <p>
+        Ab <strong><code>vector_index.py</code></strong> un saare documents ko ek jagah store karta hai —
+        bilkul ek <strong>smart librarian</strong> ki tarah — taaki jab aap koi sawaal (<code>query</code>) poochho,
+        to yeh turant sabse milta-julta document dhoondh kar la de.
+      </p>
+    </section>
+
+    <section>
+      <h2>2. <code>cosine_similarity</code>: Do cheezon ka meaning kitna milta hai?</h2>
+      <p>
+        Yeh function (lines 5–12) do vectors (<code>vec_a</code> aur <code>vec_b</code>) leta hai aur
+        <strong>-1 se 1</strong> ke beech ek score deta hai:
+      </p>
+      <div class="callout">
+        <ul>
+          <li><strong>1.0</strong> &rarr; Bilkul same meaning!</li>
+          <li><strong>0.0</strong> &rarr; Koi lena-dena nahi.</li>
+          <li><strong>-1.0</strong> &rarr; Bilkul ulta meaning.</li>
+        </ul>
+      </div>
+      <p>
+        Iske andar jo <code>dot_product</code> aur <code>math.sqrt</code> hai, woh bas school wala maths formula hai jo
+        check karta hai ki do teer (arrows) ek hi disha mein kitna point kar rahe hain.
+      </p>
+    </section>
+
+    <section>
+      <h2>3. <code>MetadataVectorIndex</code> ke 3 main kaam</h2>
+      <p>Yeh Python <strong>class</strong> (blueprint) teen methods se bani hai:</p>
+
+      <pre><code>def add_document(self, chunk):
+    chunk.embedding = get_embedding(chunk.text, task_type="RETRIEVAL_DOCUMENT")
+    self._chunks.append(chunk)</code></pre>
+      <p>
+        <strong>(A) <code>add_document</code>:</strong> Naye document ko Gemini se embed karwata hai aur
+        apni list (<code>self._chunks</code>) mein save kar leta hai.
+      </p>
+
+      <pre><code>def _matches_filter(self, chunk, flt):
+    ...</code></pre>
+      <p>
+        <strong>(B) <code>_matches_filter</code> (Gatekeeper):</strong> Search karne se pehle check karta hai ki
+        document ke tags (<code>department</code>, <code>year</code>, <code>access_level</code>) user ke filter se match karte hain ya nahi.
+        Ise <strong>Pre-Filtering</strong> kehte hain.
+      </p>
+
+      <pre><code># Step 1: PRE-FILTERING -> Sirf allowed metadata wale docs rakho
+# Step 2: Query ko RETRIEVAL_QUERY vector mein badlo
+# Step 3: Sirf filtered candidates par Cosine Similarity chalao</code></pre>
+      <p>
+        <strong>(C) <code>search</code>:</strong> Jab user koi sawaal poochhta hai, to yeh 3 steps chalte hain:
+      </p>
+      <ol>
+        <li>Pehle sirf allowed documents ko alag nikalo (<code>candidates</code>).</li>
+        <li>User ke sawaal (<code>query</code>) ko vector mein badlo.</li>
+        <li>Har candidate ke saath <code>cosine_similarity</code> score nikaalo, sabse high score upar rakho, aur top <code>top_k</code> results (default 2) wapas bhejo.</li>
+      </ol>
+    </section>
+
+    <section class="quiz">
+      <h3>Quick Check (Khud test karo)</h3>
+      <p>Agar aap <code>search()</code> mein <code>flt</code> (filter) aisa do jo kisi bhi document se match nahi karta, to kya hoga?</p>
+      <div class="quiz-options">
+        <button onclick="checkQuiz(this, false)">Gemini API phir bhi har document ka embedding banayega.</button>
+        <button onclick="checkQuiz(this, true)">Function turant ek khali list wapas bhej dega.</button>
+        <button onclick="checkQuiz(this, false)">Cosine similarity score hamesha minus ek ho jayega.</button>
+      </div>
+      <div id="quiz-feedback" class="quiz-feedback"></div>
+    </section>
+
+    <footer>
+      <p>
+        <strong>Previous:</strong> <a href="./0001-embedding-dim-768.html">&larr; Lesson 0001 (EMBEDDING_DIM = 768)</a>
+        &nbsp;|&nbsp;
+        <strong>Reference:</strong> <a href="../reference/embedding-glossary.html">Embedding Glossary</a>
+      </p>
+      <p>
+        Isme koi bhi Python syntax (jaise <code>class</code>, <code>self</code>, <code>lambda</code>, ya list comprehension) samajhna ho to seedha chat mein pooch lo!
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    function checkQuiz(btn, isCorrect) {
+      const fb = document.getElementById("quiz-feedback");
+      if (isCorrect) {
+        fb.className = "quiz-feedback ok";
+        fb.textContent = "Bilkul sahi! Lines 43–44 mein `if not candidates: return []` hai — to API call karne se pehle hi khali list return ho jaati hai.";
+      } else {
+        fb.className = "quiz-feedback bad";
+        fb.textContent = "Dobara dekho — Step 1 mein `if not candidates:` check karta hai aur seedha `return []` kar deta hai.";
+      }
+    }
+  </script>
+</body>
+</html>
